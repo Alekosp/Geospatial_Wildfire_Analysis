@@ -21,6 +21,19 @@ FIG_DIR = Path("figures")
 DNBR_THRESHOLD = 0.1
 GREEK_GRID = "EPSG:2100"
 
+# Colours shared by all notebooks and fires, as in the SPIE 2023 paper figures
+BURN_SCAR_COLOUR = "#a8182a"
+BURN_SCAR_EDGE = "#5c0d17"
+SEVERITY_NAMES = ["Low", "Medium-Low", "Medium-High", "High"]
+SEVERITY_COLOURS = ["#def62f", "#ff9833", "#ca0000", "#8f0390"]
+UNBURNED_COLOUR = "#e6e6e6"
+
+# Burned patches within this distance of the largest patch count as the main fire
+MAIN_FIRE_DISTANCE_M = 1_000
+
+# Maps of large areas are drawn at reduced resolution (numbers always use full resolution)
+MAX_PLOT_PIXELS = 3000
+
 # OpenStreetMap extract for Greece (Geofabrik, March 2023), used for roads
 OSM_PBF = "greece-latest.osm.pbf"
 
@@ -41,7 +54,7 @@ _STANDARD_BANDS = {
 }
 
 # "paper": values published in Proc. SPIE 12735 (2023), doi:10.1117/12.2680887
-# "qgis_buildings": exposed buildings in my QGIS intersection layers for the paper, where available
+# "qgis_buildings" / "qgis_burn_scar": my QGIS layers for the paper, where available
 FIRES = {
     "ziria": {
         "name": "Ziria (Achaia)",
@@ -52,6 +65,7 @@ FIRES = {
         "buildings": [_ms_part("00102", "achaia aigio"), _ms_part("00179", "aigio")],
         "paper": {"burned_km2": 3.35, "buildings_km2": 0.05, "roads_km": 20},
         "qgis_buildings": {"count": 299, "area_m2": 52_134},
+        "qgis_burn_scar": None,
     },
     "attica": {
         "name": "Eastern Attica",
@@ -67,6 +81,7 @@ FIRES = {
         ],
         "paper": {"burned_km2": 76.48, "buildings_km2": 0.36, "roads_km": 1721},
         "qgis_buildings": {"count": 2422, "area_m2": 363_630},
+        "qgis_burn_scar": None,
     },
     "evia": {
         "name": "Northern Evia",
@@ -82,6 +97,7 @@ FIRES = {
         "buildings": ["Ευβοια/Building Footprint Evia.gpkg"],   # the five Evia tiles, merged in QGIS
         "paper": {"burned_km2": 510.12, "buildings_km2": 0.77, "roads_km": 2676},
         "qgis_buildings": None,
+        "qgis_burn_scar": "Burnt Area Final.gpkg",   # my cleaned burn scar polygon used in the paper
     },
 }
 
@@ -95,3 +111,13 @@ def get_fire(key):
     cfg["out"].mkdir(parents=True, exist_ok=True)
     FIG_DIR.mkdir(exist_ok=True)
     return cfg
+
+
+def current_fire(default="ziria"):
+    """Fire to process: the FIRE environment variable if set (run_fire.ps1 sets it), otherwise the default."""
+    return os.environ.get("FIRE", default).strip().lower()
+
+
+def plot_step(shape, max_pixels=MAX_PLOT_PIXELS):
+    """Step for drawing every n-th pixel, so the longest side of a map stays under max_pixels."""
+    return max(1, -(-max(shape) // max_pixels))
