@@ -4,3 +4,5 @@ Building_footprint_extraction.ipynb
 .venv/
 models/
 __pycache__/
+local_paths.py
+outputs/
