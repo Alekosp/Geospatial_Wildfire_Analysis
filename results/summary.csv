@@ -1,0 +1,4 @@
+Fire,"Burned, dNBR ≥ 0.1 (km²)",Main fire (km²),Paper: burned (km²),High severity (% of burned),Exposed buildings,Building footprints (km²),Paper: buildings (km²),"OSM lines touching, full length (km)",Paper: roads (km),Roads inside main fire (km)
+Ziria (Achaia),3.35,3.28,3.35,20.65,292,0.03,0.05,93.94,20,12.81
+Eastern Attica,91.09,84.73,76.48,45.26,4824,0.88,0.36,1310.36,1721,541.64
+Northern Evia,593.33,496.96,510.12,44.01,5797,0.56,0.77,2856.85,2676,2168.77
