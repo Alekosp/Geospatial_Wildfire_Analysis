@@ -21,6 +21,18 @@ FIG_DIR = Path("figures")
 DNBR_THRESHOLD = 0.1
 GREEK_GRID = "EPSG:2100"
 
+# OpenStreetMap extract for Greece (Geofabrik, March 2023), used for roads
+OSM_PBF = "greece-latest.osm.pbf"
+
+# Microsoft Global ML Building Footprints (release 2022-11-15), one file per quadkey tile
+_MS = "Building Footprints/Files/"
+_MS_SUFFIX = "-2cb4a5ad-6652-48b0-a336-f09518f4c9e5"
+
+
+def _ms_part(number, folder_note):
+    return f"{_MS}part-{number}{_MS_SUFFIX} {folder_note}/part-{number}{_MS_SUFFIX}.c000.json"
+
+
 _STANDARD_BANDS = {
     "pre_b8a": "Bands/Pre Fire 8A.tif",
     "pre_b12": "Bands/Pre Fire 12.tif",
@@ -29,6 +41,7 @@ _STANDARD_BANDS = {
 }
 
 # "paper": values published in Proc. SPIE 12735 (2023), doi:10.1117/12.2680887
+# "qgis_buildings": exposed buildings in my QGIS intersection layers for the paper, where available
 FIRES = {
     "ziria": {
         "name": "Ziria (Achaia)",
@@ -36,7 +49,9 @@ FIRES = {
         "aoi": "Area of interest.gpkg",
         "bands": _STANDARD_BANDS,
         "dates": ("2021-07-27", "2021-08-06"),
+        "buildings": [_ms_part("00102", "achaia aigio"), _ms_part("00179", "aigio")],
         "paper": {"burned_km2": 3.35, "buildings_km2": 0.05, "roads_km": 20},
+        "qgis_buildings": {"count": 299, "area_m2": 52_134},
     },
     "attica": {
         "name": "Eastern Attica",
@@ -44,7 +59,14 @@ FIRES = {
         "aoi": "AOI.gpkg",
         "bands": _STANDARD_BANDS,
         "dates": ("2021-07-29", "2021-08-18"),
+        "buildings": [
+            _ms_part("00033", "athina"),
+            _ms_part("00035", "marathonas"),
+            _ms_part("00038", "evia xalkida"),
+            _ms_part("00059", "evia katw meros"),
+        ],
         "paper": {"burned_km2": 76.48, "buildings_km2": 0.36, "roads_km": 1721},
+        "qgis_buildings": {"count": 2422, "area_m2": 363_630},
     },
     "evia": {
         "name": "Northern Evia",
@@ -57,7 +79,9 @@ FIRES = {
             "post_b12": "Bands/Merged Post Fire 12.tif",
         },
         "dates": ("2021-07-29", "2021-08-18"),
+        "buildings": ["Ευβοια/Building Footprint Evia.gpkg"],   # the five Evia tiles, merged in QGIS
         "paper": {"burned_km2": 510.12, "buildings_km2": 0.77, "roads_km": 2676},
+        "qgis_buildings": None,
     },
 }
 
